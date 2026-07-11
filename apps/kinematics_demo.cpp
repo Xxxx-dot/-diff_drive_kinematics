@@ -1,46 +1,20 @@
 #include "robot_core/differential_drive.hpp"
 
-#include  <iostream>
-#include <vector>
-
-namespace {
-void print_wheels(
-	const char* label,
-	const robot_core ::WheelSpeeds& wheels)
-{
-	std::cout << label
-		  << ":left=" << wheels.left_radps
-		  << ",right=" << wheels.right_radps
-		  << '\n';
-}
-}
+#include <exception>
+#include <iostream>
 
 int main()
 {
-	robot_core::WheelSpeeds original{2.0,-4.0};
+	try{
+		const robot_core::DifferentialDriveKinematics kinematics(0.1, 0.5);
+		std::cout << "Wheel radius: " << kinematics.wheel_radius_m() <<"m\n";
+		std::cout << "Wheel separation: " << kinematics.wheel_separation_m() <<"m\n";
 
-	print_wheels("original",original);
-
-	const auto doubled = 
-		robot_core::scaled_copy(original,2.0);
-
-	print_wheels("scaled copy",doubled);
-	print_wheels("original unchanged",original);
-
-	robot_core::scale_in_place(original,0.5);
-	print_wheels("original after in-place",original);
-
-	const std::vector<robot_core::WheelSpeeds> samples{
-		{0.0,0.0},
-		{2.0,-4.0},
-		{5.0,3.0},
-	};
-
-	for(const auto& samples : samples){
-		std::cout << "maximum absolute speed:"
-				  << robot_core::max_abs_speed(samples)
-				  << '\n';
 	}
-
+	catch (const std::exception& error)
+	{
+		std::cerr<<"error:"<<error.what()<<"\n";
+		return 1;
+	}
 	return 0;
 }

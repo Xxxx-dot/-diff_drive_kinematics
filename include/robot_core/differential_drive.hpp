@@ -12,15 +12,18 @@ struct WheelSpeeds {
     double right_radps{};
 };
 
-[[nodiscard]] WheelSpeeds scaled_copy(
-    WheelSpeeds wheels,
-    double factor);
+class DifferentialDriveKinematics {
+public:
+    DifferentialDriveKinematics(
+        double wheel_radius_m,
+        double wheel_separation_m);
 
-void scale_in_place(
-    WheelSpeeds& wheels,
-    double factor);
+    [[nodiscard]] double wheel_radius_m() const noexcept;
+    [[nodiscard]] double wheel_separation_m() const noexcept;
 
-[[nodiscard]] double max_abs_speed(
-    const WheelSpeeds& wheels);
+private:
+    double wheel_radius_m_;
+    double wheel_separation_m_;
+};
 
-}
+}  // namespace robot_core

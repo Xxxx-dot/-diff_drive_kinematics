@@ -1,24 +1,37 @@
 #include "robot_core/differential_drive.hpp"
 
-#include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace robot_core {
-WheelSpeeds scaled_copy(WheelSpeeds wheels, double factor)
+
+DifferentialDriveKinematics::DifferentialDriveKinematics(
+    double wheel_radius_m,
+    double wheel_separation_m)
+    : wheel_radius_m_(wheel_radius_m),
+      wheel_separation_m_(wheel_separation_m)
 {
-    wheels.left_radps *= factor;
-    wheels.right_radps *= factor;
-    return wheels;
+    if (!std::isfinite(wheel_radius_m_) ||
+        wheel_radius_m_ <= 0.0) {
+        throw std::invalid_argument(
+            "wheel radius must be positive and finite");
+    }
+
+    if (!std::isfinite(wheel_separation_m_) ||
+        wheel_separation_m_ <= 0.0) {
+        throw std::invalid_argument(
+            "wheel separation must be positive and finite");
+    }
 }
 
-void scale_in_place(WheelSpeeds& wheels, double factor)
+double DifferentialDriveKinematics::wheel_radius_m() const noexcept
 {
-    wheels.left_radps *=factor;
-    wheels.right_radps *=factor;
+    return wheel_radius_m_;
 }
 
-double max_abs_speed(const WheelSpeeds& wheels)
+double DifferentialDriveKinematics::wheel_separation_m() const noexcept
 {
-    return std::max(std::abs(wheels.left_radps), std::abs(wheels.right_radps));
+    return wheel_separation_m_;
 }
-}
+
+}  // namespace robot_core
